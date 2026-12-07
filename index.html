@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiết mục đọc thơ — Ước mơ và hiện thực</title>
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #5f6368;
+      --accent: #b84a39;
+      --accent-soft: #fbeae7;
+      --ok: #1e7e34;
+      --ok-bg: #e6f4ea;
+      --err: #c5221f;
+      --err-bg: #fce8e6;
+      --border: #e6dfd5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+
+    .topic {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.85rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .media-box {
+      margin-bottom: 18px;
+    }
+
+    .cover-img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .audio-box {
+      background: #faf6f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .audio-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    audio {
+      width: 100%;
+    }
+
+    .para-num {
+      display: inline-block;
+      min-width: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .dialogue {
+      padding-left: 16px;
+      border-left: 2px solid #eadfd2;
+      margin: 8px 0 12px;
+      font-style: italic;
+    }
+
+    .glossary {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+
+    .source {
+      text-align: right;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .question {
+      padding: 16px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .question:last-of-type {
+      border-bottom: none;
+    }
+
+    .q-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .q-rule {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+
+    table.matrix th, table.matrix td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+    }
+
+    table.matrix td:first-child, table.matrix th:first-child {
+      text-align: left;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e9ecef;
+      color: var(--ink);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .feedback.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    #summary {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f4f6f8;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="topic">Chủ điểm 4: Ước mơ và hiện thực</div>
+      <h1>Bài đọc: Tiết mục đọc thơ</h1>
+    </header>
+
+    <section class="card">
+      <h2>Nội dung bài đọc</h2>
+
+      <div class="media-box">
+        <img src="minh-hoa.jpg" alt="Minh họa bài đọc Tiết mục đọc thơ" class="cover-img" />
+      </div>
+
+      <div class="audio-box">
+        <div class="audio-label">Nghe audio bài đọc: Tiết mục đọc thơ</div>
+        <audio controls preload="metadata">
+          <source src="audio.mp3" type="audio/mpeg" />
+          Trình duyệt của bạn không hỗ trợ phát âm thanh.
+        </audio>
+      </div>
+
+      <p><span class="para-num">1.</span> Lũ trẻ đang say sưa tập các tiết mục văn nghệ để chuẩn bị cho buổi diễn. Cô giáo đang cắm cúi với chồng sổ sách, đến khi ngẩng lên, mới thấy Pát-ty đã đứng trước mặt từ khi nào. Cô bé nói với giọng tha thiết:</p>
+      <div class="dialogue">
+        – Thưa cô, mọi năm em đều nhận những vai không phải nói nhiều. Năm nay, cô cho em đọc một bài thơ, được không cô?
+      </div>
+      <p>Nhìn vào đôi mắt của Pát-ty, cô giáo không nỡ từ chối. Nhưng rất khó tìm được bài thơ nào phù hợp với khiếm khuyết phát âm của Pát-ty. Cuối cùng, cô quyết định cùng tập với em để giúp em khắc phục những lỗi phát âm ấy.</p>
+      <p>Ngày qua ngày, Pát-ty chăm chỉ luyện tập, cố phát âm từng từ, từng câu theo hướng dẫn của cô giáo.</p>
+
+      <p><span class="para-num">2.</span> Đêm văn nghệ rồi cũng đến. Các tiết mục được trình diễn trong những tràng pháo tay tán thưởng nhiệt tình của khán giả. Khi giọng người dẫn chương trình cất lên: <em>“Tiết mục đọc thơ tiếp theo sẽ do Pát-ty biểu diễn.”</em>, tất cả mọi người đều vô cùng bất ngờ.</p>
+      <p>Pát-ty bước ra sân khấu, mắt ngời sáng. Cô bé cất cao giọng, đọc bài thơ, từng từ, từng câu rõ ràng, rành mạch như cô giáo hướng dẫn. Cuối cùng, cô bé cúi chào khán giả trong niềm vui khôn tả.</p>
+
+      <p><span class="para-num">3.</span> Tiếng reo hò và những tràng pháo tay rộ lên, vang mãi không ngớt. Cô giáo xúc động ôm chầm em học trò nhỏ dũng cảm. Pát-ty vui mừng nói:</p>
+      <div class="dialogue">– Cô ơi, em cảm ơn cô!</div>
+      <p>Cô giáo giữ Pát-ty trong vòng tay, thì thầm:</p>
+      <div class="dialogue">– Chính cô phải cảm ơn em. Em đã chứng minh là không có điều gì không thể làm được, nếu thực sự cố gắng.</div>
+
+      <div class="glossary">
+        <strong>Giải nghĩa từ:</strong><br />
+        • <strong>Khiếm khuyết:</strong> thiếu sót.<br />
+        • <strong>Tán thưởng:</strong> tỏ thái độ đồng tình, khen ngợi.
+      </div>
+      <div class="source">Theo sách <em>Trong yêu thương, tất cả sẽ lớn lên</em></div>
+    </section>
+
+    <section class="card">
+      <h2>Câu hỏi tìm hiểu bài</h2>
+
+      <!-- Câu 1 -->
+      <div class="question" data-q="1">
+        <div class="q-title">1. Pát-ty có mong muốn gì? <span class="q-rule">(Chỉ lựa chọn 1 đáp án đúng)</span></div>
+        <label class="option"><input type="radio" name="q1" value="a" /> Muốn được xem các bạn biểu diễn trong đêm văn nghệ.</label>
+        <label class="option"><input type="radio" name="q1" value="b" /> Muốn được tham gia một tiết mục ít phải nói như mọi khi.</label>
+        <label class="option"><input type="radio" name="q1" value="c" /> Muốn được đóng vai phụ, ít phải nói trong một vở kịch.</label>
+        <label class="option"><input type="radio" name="q1" value="d" /> Muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.</label>
+        <div class="feedback" id="fb1"></div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="question" data-q="2">
+        <div class="q-title">2. Vì sao trước đây Pát-ty luôn nhận những vai diễn không phải nói nhiều? <span class="q-rule">(Chỉ lựa chọn 1 đáp án đúng)</span></div>
+        <label class="option"><input type="radio" name="q2" value="a" /> a) Vì Pát-ty là một cô bé nhút nhát, ít nói.</label>
+        <label class="option"><input type="radio" name="q2" value="b" /> b) Vì Pát-ty không mong muốn biểu diễn.</label>
+        <label class="option"><input type="radio" name="q2" value="c" /> c) Vì Pát-ty có khiếm khuyết về phát âm.</label>
+        <label class="option"><input type="radio" name="q2" value="d" /> d) Vì bạn diễn không muốn Pát-ty nói nhiều.</label>
+        <div class="feedback" id="fb2"></div>
+      </div>
+
+      <!-- Câu 3 -->
+      <div class="question" data-q="3">
+        <div class="q-title">3. Cô giáo đã làm gì để giúp Pát-ty đạt được ước muốn của mình? <span class="q-rule">(Chỉ lựa chọn 1 đáp án đúng)</span></div>
+        <label class="option"><input type="radio" name="q3" value="a" /> a) Cô giáo chọn một bài thơ phù hợp với khiếm khuyết phát âm của Pát-ty.</label>
+        <label class="option"><input type="radio" name="q3" value="b" /> b) Cô giáo cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.</label>
+        <label class="option"><input type="radio" name="q3" value="c" /> c) Cô giáo biểu diễn cùng Pát-ty trong đêm văn nghệ, giúp em tự tin hơn.</label>
+        <label class="option"><input type="radio" name="q3" value="d" /> d) Cô giáo đề nghị mọi người trong hội trường reo hò, vỗ tay để cổ vũ Pát-ty.</label>
+        <div class="feedback" id="fb3"></div>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="question" data-q="4">
+        <div class="q-title">4. Những chi tiết nào cho thấy tiết mục đọc thơ của Pát-ty đã gây bất ngờ cho mọi người và rất thành công? <span class="q-rule">(Có thể chọn nhiều đáp án / đánh dấu vào nhiều ô phù hợp ở từng dòng)</span></div>
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Chi tiết</th>
+              <th>Gây bất ngờ</th>
+              <th>Thành công</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a) Khi người dẫn chương trình giới thiệu tiết mục của Pát-ty, mọi người vô cùng bất ngờ.</td>
+              <td><input type="checkbox" id="q4_a_su" /></td>
+              <td><input type="checkbox" id="q4_a_ok" /></td>
+            </tr>
+            <tr>
+              <td>b) Pát-ty đọc từng từ, từng câu của bài thơ một cách rõ ràng, rành mạch.</td>
+              <td><input type="checkbox" id="q4_b_su" /></td>
+              <td><input type="checkbox" id="q4_b_ok" /></td>
+            </tr>
+            <tr>
+              <td>c) Tiếng reo hò và những tràng pháo tay rộ lên, vang mãi.</td>
+              <td><input type="checkbox" id="q4_c_su" /></td>
+              <td><input type="checkbox" id="q4_c_ok" /></td>
+            </tr>
+            <tr>
+              <td>d) Cô giáo xúc động ôm chầm em học trò nhỏ dũng cảm.</td>
+              <td><input type="checkbox" id="q4_d_su" /></td>
+              <td><input type="checkbox" id="q4_d_ok" /></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="feedback" id="fb4"></div>
+      </div>
+
+      <!-- Câu 5 -->
+      <div class="question" data-q="5">
+        <div class="q-title">5. Qua lời cô giáo ở cuối câu chuyện, em hiểu vì sao Pát-ty đã thực hiện được mong ước của mình? <span class="q-rule">(Có thể chọn nhiều đáp án)</span></div>
+        <label class="option"><input type="checkbox" name="q5" value="1" /> Nhờ bạn ấy dám ước mơ.</label>
+        <label class="option"><input type="checkbox" name="q5" value="2" /> Nhờ bạn ấy kiên trì luyện tập.</label>
+        <label class="option"><input type="checkbox" name="q5" value="3" /> Nhờ bạn ấy được cô giáo tận tình giúp đỡ.</label>
+        <label class="option"><input type="checkbox" name="q5" value="4" /> Nhờ bạn ấy mạnh dạn trình bày với cô giáo nguyện vọng của mình.</label>
+        <div class="feedback" id="fb5"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" onclick="checkAnswers()">Kiểm tra đáp án</button>
+        <button type="button" class="secondary" onclick="resetQuiz()">Làm lại</button>
+      </div>
+      <div id="summary"></div>
+    </section>
+  </div>
+
+  <script>
+    function setFeedback(id, ok, msg) {
+      const el = document.getElementById(id);
+      el.className = "feedback " + (ok ? "ok" : "err");
+      el.textContent = msg;
+    }
+
+    function checkAnswers() {
+      let score = 0;
+
+      // Q1: d
+      const q1 = document.querySelector('input[name="q1"]:checked')?.value;
+      if (q1 === "d") {
+        score++;
+        setFeedback("fb1", true, "Đúng! Pát-ty mong muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.");
+      } else {
+        setFeedback("fb1", false, "Chưa đúng. Đáp án đúng là: Muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.");
+      }
+
+      // Q2: c
+      const q2 = document.querySelector('input[name="q2"]:checked')?.value;
+      if (q2 === "c") {
+        score++;
+        setFeedback("fb2", true, "Đúng! Vì Pát-ty có khiếm khuyết về phát âm.");
+      } else {
+        setFeedback("fb2", false, "Chưa đúng. Đáp án đúng là: c) Vì Pát-ty có khiếm khuyết về phát âm.");
+      }
+
+      // Q3: b
+      const q3 = document.querySelector('input[name="q3"]:checked')?.value;
+      if (q3 === "b") {
+        score++;
+        setFeedback("fb3", true, "Đúng! Cô giáo đã cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.");
+      } else {
+        setFeedback("fb3", false, "Chưa đúng. Đáp án đúng là: b) Cô giáo cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.");
+      }
+
+      // Q4: a -> Gây bất ngờ; b, c, d -> Thành công
+      const aSu = document.getElementById("q4_a_su").checked;
+      const aOk = document.getElementById("q4_a_ok").checked;
+      const bOk = document.getElementById("q4_b_ok").checked;
+      const cOk = document.getElementById("q4_c_ok").checked;
+      const dOk = document.getElementById("q4_d_ok").checked;
+      const bSu = document.getElementById("q4_b_su").checked;
+      const cSu = document.getElementById("q4_c_su").checked;
+      const dSu = document.getElementById("q4_d_su").checked;
+
+      if (aSu && !aOk && bOk && cOk && dOk && !bSu && !cSu && !dSu) {
+        score++;
+        setFeedback("fb4", true, "Đúng! Ý (a) thể hiện sự bất ngờ; các ý (b), (c), (d) thể hiện sự thành công.");
+      } else {
+        setFeedback("fb4", false, "Gợi ý: Ý (a) thuộc 'Gây bất ngờ'; các ý (b), (c), (d) thuộc 'Thành công'.");
+      }
+
+      // Q5: mang tính cảm nhận/chủ quan, khuyến khích chọn các ý hợp lý
+      const q5Checked = document.querySelectorAll('input[name="q5"]:checked').length;
+      if (q5Checked > 0) {
+        score++;
+        setFeedback("fb5", true, "Rất tốt! Cả bốn yếu tố đều góp phần giúp Pát-ty chạm tới ước mơ.");
+      } else {
+        setFeedback("fb5", false, "Hãy chọn ít nhất một ý em thấy phù hợp nhé.");
+      }
+
+      const summary = document.getElementById("summary");
+      summary.style.display = "block";
+      summary.textContent = `Bạn đã hoàn thành ${score}/5 câu hỏi.`;
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(i => i.checked = false);
+      document.querySelectorAll('.feedback').forEach(f => {
+        f.className = "feedback";
+        f.textContent = "";
+      });
+      document.getElementById("summary").style.display = "none";
+    }
+  </script>
+</body>
+</html>
