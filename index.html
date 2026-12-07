@@ -507,7 +507,6 @@
 
   <script>
     const STORAGE_KEY = "tiet_muc_doc_tho_scores_v1";
-    let soundEnabled = true;
     let audioCtx = null;
 
     function getAudioContext() {
@@ -521,117 +520,28 @@
       return audioCtx;
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundToggle").textContent = soundEnabled
-        ? "🔊 Âm thanh cổ vũ: Bật"
-        : "🔇 Âm thanh cổ vũ: Tắt";
-    }
-
-    function playSingleClap(ctx, time, intensity = 1) {
-      const offsets = [0, 0.012];
-      offsets.forEach((dt, i) => {
-        const start = time + dt;
-        const duration = i === 0 ? 0.045 : 0.095;
-        const sampleCount = Math.floor(ctx.sampleRate * duration);
-        const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-
-        for (let n = 0; n < sampleCount; n++) {
-          const tNorm = n / ctx.sampleRate;
-          const env = Math.exp(-tNorm * (i === 0 ? 75 : 36));
-          data[n] = (Math.random() * 2 - 1) * env;
-        }
-
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-
-        const bandpass = ctx.createBiquadFilter();
-        bandpass.type = "bandpass";
-        bandpass.frequency.setValueAtTime(
-          (i === 0 ? 1550 : 1150) + (Math.random() - 0.5) * 260,
-          start
-        );
-        bandpass.Q.setValueAtTime(i === 0 ? 1.8 : 1.1, start);
-
-        const highpass = ctx.createBiquadFilter();
-        highpass.type = "highpass";
-        highpass.frequency.setValueAtTime(450, start);
-
-        const gain = ctx.createGain();
-        const peak = (i === 0 ? 0.32 : 0.24) * intensity * (0.75 + Math.random() * 0.45);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(peak, start + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
-
-        source.connect(bandpass);
-        bandpass.connect(highpass);
-        highpass.connect(gain);
-        gain.connect(ctx.destination);
-
-        source.start(start);
-        source.stop(start + duration + 0.01);
-      });
-    }
-
-    function playQuestionApplause() {
-      if (!soundEnabled) return;
+    // Tiếng "ting" nhẹ nhàng mỗi khi chọn hoặc đổi đáp án
+    function playTing() {
       const ctx = getAudioContext();
       if (!ctx) return;
 
       const now = ctx.currentTime;
-
       const osc = ctx.createOscillator();
-      const oscGain = ctx.createGain();
+      const gain = ctx.createGain();
+
       osc.type = "sine";
-      osc.frequency.setValueAtTime(659.25, now);
-      osc.frequency.setValueAtTime(880, now + 0.09);
-      oscGain.gain.setValueAtTime(0.08, now);
-      oscGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
-      osc.connect(oscGain);
-      oscGain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(880, now);          // A5
+      osc.frequency.setValueAtTime(1174.66, now + 0.07); // D6
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
       osc.start(now);
       osc.stop(now + 0.3);
-
-      const clapTimes = [0.06, 0.20, 0.34, 0.48];
-      clapTimes.forEach((offset, idx) => {
-        const boost = idx === clapTimes.length - 1 ? 1.2 : 0.95;
-        playSingleClap(ctx, now + offset, boost);
-      });
-    }
-
-    function playFullApplause() {
-      if (!soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-        gain.gain.setValueAtTime(0.11, now + idx * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.11 + 0.38);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.11);
-        osc.stop(now + idx * 0.11 + 0.4);
-      });
-
-      let cursor = now + 0.12;
-      for (let i = 0; i < 20; i++) {
-        const progress = i / 19;
-        const intensity = progress < 0.7 ? 0.85 + progress * 0.45 : 1.3 - (progress - 0.7) * 1.2;
-        playSingleClap(ctx, cursor, Math.max(0.5, intensity));
-
-        const step = progress < 0.65
-          ? 0.11 + (Math.random() - 0.5) * 0.03
-          : 0.15 + (progress - 0.65) * 0.25 + (Math.random() - 0.5) * 0.03;
-        cursor += Math.max(0.075, step);
-      }
     }
 
     function attachQuestionListeners() {
@@ -639,7 +549,7 @@
         qEl.addEventListener("change", () => {
           const hasAnswer = qEl.querySelectorAll("input:checked").length > 0;
           if (hasAnswer) {
-            playQuestionApplause();
+            playTing();
           }
         });
       });
@@ -663,6 +573,7 @@
       let totalScore = 0;
       let correctCount = 0;
 
+      // Câu 1 (2.0 điểm): d
       const q1 = document.querySelector('input[name="q1"]:checked')?.value;
       if (q1 === "d") {
         totalScore += 2.0;
@@ -672,6 +583,7 @@
         setQuestionResult(1, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: Muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.");
       }
 
+      // Câu 2 (2.0 điểm): c
       const q2 = document.querySelector('input[name="q2"]:checked')?.value;
       if (q2 === "c") {
         totalScore += 2.0;
@@ -681,6 +593,7 @@
         setQuestionResult(2, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: c) Vì Pát-ty có khiếm khuyết về phát âm.");
       }
 
+      // Câu 3 (2.0 điểm): b
       const q3 = document.querySelector('input[name="q3"]:checked')?.value;
       if (q3 === "b") {
         totalScore += 2.0;
@@ -690,6 +603,7 @@
         setQuestionResult(3, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: b) Cô giáo cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.");
       }
 
+      // Câu 4 (2.0 điểm — 4 dòng, mỗi dòng đúng 0.5 điểm)
       const rows = [
         { su: "q4_a_su", ok: "q4_a_ok", expectSu: true,  expectOk: false },
         { su: "q4_b_su", ok: "q4_b_ok", expectSu: false, expectOk: true  },
@@ -717,6 +631,7 @@
         setQuestionResult(4, 0, 2.0, "zero", "Chưa đúng dòng nào (0 điểm). Đáp án: Ý (a) thuộc 'Gây bất ngờ'; các ý (b), (c), (d) thuộc 'Thành công'.");
       }
 
+      // Câu 5 (2.0 điểm — câu hỏi mở, chọn ít nhất 1 ý hợp lý)
       const q5Checked = document.querySelectorAll('input[name="q5"]:checked').length;
       if (q5Checked > 0) {
         totalScore += 2.0;
@@ -725,8 +640,6 @@
       } else {
         setQuestionResult(5, 0, 2.0, "zero", "Chưa chọn đáp án (0 điểm). Hãy chọn ít nhất một ý em thấy phù hợp nhé.");
       }
-
-      playFullApplause();
 
       const summary = document.getElementById("summary");
       summary.style.display = "block";
