@@ -505,211 +505,48 @@
     </section>
   </div>
 
-  <script>
-    const STORAGE_KEY = "tiet_muc_doc_tho_scores_v1";
-    let audioCtx = null;
+ <script>
+  let tingCtx = null;
 
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
+  function playTing() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
 
-    // Tiếng "ting" nhẹ nhàng mỗi khi chọn hoặc đổi đáp án
-    function playTing() {
-      const ctx = getAudioContext();
-      if (!ctx) return;
+    if (!tingCtx) tingCtx = new AudioCtx();
+    if (tingCtx.state === "suspended") tingCtx.resume();
 
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+    const now = tingCtx.currentTime;
+    const notes = [
+      { freq: 987.77, start: 0, dur: 0.14 },     // B5
+      { freq: 1318.51, start: 0.065, dur: 0.22 }  // E6
+    ];
+
+    notes.forEach(({ freq, start, dur }) => {
+      const osc = tingCtx.createOscillator();
+      const gain = tingCtx.createGain();
 
       osc.type = "sine";
-      osc.frequency.setValueAtTime(880, now);          // A5
-      osc.frequency.setValueAtTime(1174.66, now + 0.07); // D6
+      osc.frequency.setValueAtTime(freq, now + start);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.12, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+      gain.gain.setValueAtTime(0.0001, now + start);
+      gain.gain.linearRampToValueAtTime(0.11, now + start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(tingCtx.destination);
 
-      osc.start(now);
-      osc.stop(now + 0.3);
-    }
+      osc.start(now + start);
+      osc.stop(now + start + dur + 0.02);
+    });
+  }
 
-    function attachQuestionListeners() {
-      document.querySelectorAll(".question").forEach((qEl) => {
-        qEl.addEventListener("change", () => {
-          const hasAnswer = qEl.querySelectorAll("input:checked").length > 0;
-          if (hasAnswer) {
-            playTing();
-          }
-        });
-      });
-    }
-
-    function formatVNScore(num) {
-      return num.toFixed(1).replace(".", ",");
-    }
-
-    function setQuestionResult(qNum, earned, max, status, msg) {
-      const badge = document.getElementById("badge" + qNum);
-      badge.textContent = `${formatVNScore(earned)} / ${formatVNScore(max)} điểm`;
-      badge.className = "q-badge " + status;
-
-      const fb = document.getElementById("fb" + qNum);
-      fb.className = "feedback " + (status === "full" ? "ok" : status === "partial" ? "warn" : "err");
-      fb.textContent = msg;
-    }
-
-    function checkAnswers() {
-      let totalScore = 0;
-      let correctCount = 0;
-
-      // Câu 1 (2.0 điểm): d
-      const q1 = document.querySelector('input[name="q1"]:checked')?.value;
-      if (q1 === "d") {
-        totalScore += 2.0;
-        correctCount++;
-        setQuestionResult(1, 2.0, 2.0, "full", "Chính xác (+2,0 điểm)! Pát-ty mong muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.");
-      } else {
-        setQuestionResult(1, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: Muốn được lên sân khấu biểu diễn tiết mục đọc một bài thơ.");
+  document.querySelectorAll(".question").forEach((q) => {
+    q.addEventListener("change", () => {
+      if (q.querySelector("input:checked")) {
+        playTing();
       }
-
-      // Câu 2 (2.0 điểm): c
-      const q2 = document.querySelector('input[name="q2"]:checked')?.value;
-      if (q2 === "c") {
-        totalScore += 2.0;
-        correctCount++;
-        setQuestionResult(2, 2.0, 2.0, "full", "Chính xác (+2,0 điểm)! Vì Pát-ty có khiếm khuyết về phát âm.");
-      } else {
-        setQuestionResult(2, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: c) Vì Pát-ty có khiếm khuyết về phát âm.");
-      }
-
-      // Câu 3 (2.0 điểm): b
-      const q3 = document.querySelector('input[name="q3"]:checked')?.value;
-      if (q3 === "b") {
-        totalScore += 2.0;
-        correctCount++;
-        setQuestionResult(3, 2.0, 2.0, "full", "Chính xác (+2,0 điểm)! Cô giáo đã cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.");
-      } else {
-        setQuestionResult(3, 0, 2.0, "zero", "Chưa đúng (0 điểm). Đáp án đúng là: b) Cô giáo cùng luyện tập để giúp Pát-ty khắc phục khiếm khuyết phát âm.");
-      }
-
-      // Câu 4 (2.0 điểm — 4 dòng, mỗi dòng đúng 0.5 điểm)
-      const rows = [
-        { su: "q4_a_su", ok: "q4_a_ok", expectSu: true,  expectOk: false },
-        { su: "q4_b_su", ok: "q4_b_ok", expectSu: false, expectOk: true  },
-        { su: "q4_c_su", ok: "q4_c_ok", expectSu: false, expectOk: true  },
-        { su: "q4_d_su", ok: "q4_d_ok", expectSu: false, expectOk: true  }
-      ];
-
-      let q4CorrectRows = 0;
-      rows.forEach((r) => {
-        const suChecked = document.getElementById(r.su).checked;
-        const okChecked = document.getElementById(r.ok).checked;
-        if (suChecked === r.expectSu && okChecked === r.expectOk) {
-          q4CorrectRows++;
-        }
-      });
-
-      const q4Score = q4CorrectRows * 0.5;
-      totalScore += q4Score;
-      if (q4CorrectRows === 4) {
-        correctCount++;
-        setQuestionResult(4, q4Score, 2.0, "full", "Xuất sắc (+2,0 điểm)! Đúng cả 4/4 dòng: (a) Gây bất ngờ; (b), (c), (d) Thành công.");
-      } else if (q4CorrectRows > 0) {
-        setQuestionResult(4, q4Score, 2.0, "partial", `Đúng ${q4CorrectRows}/4 dòng (+${formatVNScore(q4Score)} điểm). Gợi ý: Ý (a) thuộc 'Gây bất ngờ'; các ý (b), (c), (d) thuộc 'Thành công'.`);
-      } else {
-        setQuestionResult(4, 0, 2.0, "zero", "Chưa đúng dòng nào (0 điểm). Đáp án: Ý (a) thuộc 'Gây bất ngờ'; các ý (b), (c), (d) thuộc 'Thành công'.");
-      }
-
-      // Câu 5 (2.0 điểm — câu hỏi mở, chọn ít nhất 1 ý hợp lý)
-      const q5Checked = document.querySelectorAll('input[name="q5"]:checked').length;
-      if (q5Checked > 0) {
-        totalScore += 2.0;
-        correctCount++;
-        setQuestionResult(5, 2.0, 2.0, "full", `Rất tốt (+2,0 điểm)! Em đã chọn ${q5Checked} ý phù hợp giải thích vì sao Pát-ty thực hiện được ước mơ.`);
-      } else {
-        setQuestionResult(5, 0, 2.0, "zero", "Chưa chọn đáp án (0 điểm). Hãy chọn ít nhất một ý em thấy phù hợp nhé.");
-      }
-
-      const summary = document.getElementById("summary");
-      summary.style.display = "block";
-      document.getElementById("summaryScore").textContent =
-        `Tổng điểm: ${formatVNScore(totalScore)} / 10,0 điểm`;
-      document.getElementById("summaryDetail").textContent =
-        `Em đã đạt điểm tối đa ở ${correctCount}/5 câu hỏi. Điểm số lần làm này đã được lưu lại!`;
-
-      saveScore(totalScore);
-      renderHistory();
-    }
-
-    function saveScore(score) {
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
-        " ngày " + now.toLocaleDateString("vi-VN");
-      history.unshift({
-        score: formatVNScore(score),
-        time: timeStr
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 5)));
-    }
-
-    function renderHistory() {
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      const contentEl = document.getElementById("historyContent");
-      const clearBtn = document.getElementById("clearHistoryBtn");
-
-      if (history.length === 0) {
-        contentEl.textContent = "Chưa có dữ liệu lần làm trước.";
-        clearBtn.style.display = "none";
-        return;
-      }
-
-      clearBtn.style.display = "inline-block";
-      const latest = history[0];
-      let html = `<div>Lần gần nhất: <strong>${latest.score} / 10,0 điểm</strong> (${latest.time})</div>`;
-
-      if (history.length > 1) {
-        html += `<ul class="history-list">`;
-        history.slice(1).forEach((item, idx) => {
-          html += `<li>Lần trước đó ${idx + 1}: <strong>${item.score} / 10,0 điểm</strong> (${item.time})</li>`;
-        });
-        html += `</ul>`;
-      }
-      contentEl.innerHTML = html;
-    }
-
-    function clearHistory() {
-      localStorage.removeItem(STORAGE_KEY);
-      renderHistory();
-    }
-
-    function resetQuiz() {
-      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(i => i.checked = false);
-      for (let i = 1; i <= 5; i++) {
-        const badge = document.getElementById("badge" + i);
-        badge.textContent = "2,0 điểm";
-        badge.className = "q-badge";
-
-        const fb = document.getElementById("fb" + i);
-        fb.className = "feedback";
-        fb.textContent = "";
-      }
-      document.getElementById("summary").style.display = "none";
-    }
-
-    attachQuestionListeners();
-    renderHistory();
-  </script>
+    });
+  });
+</script>
 </body>
 </html>
